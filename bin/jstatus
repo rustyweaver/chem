@@ -1,0 +1,71 @@
+#!/bin/bash
+
+COL=$HOME/bin/col
+
+check_orca() {
+  test -f "$outfile" && grep "ORCA TERMINATED NORMALLY" $outfile > /dev/null
+}
+
+
+job_summary() {
+  read -r JobName JobID State StartTime EndTime ElapsedTime Timelimit SubmitTime TheRest < <(job_info "$1" | tail -1)
+  State="${State,,}"
+  if test "$State" = running; then
+    echo "running (job $JobID elapsed $ElapsedTime)"
+  else
+    echo "$state (job $JobID no successful termination message found in output)"
+  fi
+}
+
+ok=0
+running=0
+failed=0
+notstarted=0
+
+INPUTS=("$@")
+if (( ${#INPUTS[@]} == 0 )); then
+  INPUTS=(*.inp)
+fi
+
+  for inp in "${INPUTS[@]}"; do
+    if ! test -f "$inp" ; then
+      echo "No such file: $inp"
+      exit 1
+    fi
+    prefix="${inp%.*}"
+    outfile="output/$prefix.out"
+    logfile="output/$prefix.log"
+    # get the job id
+    jobid=$(grep "$prefix " submitted.jobs | tail -1 | $COL 2)
+    if [ x"$jobid" = x ]; then
+      if check_orca "$outfile"; then
+        echo "$inp ok"
+      else
+        echo "$inp notstarted (job id not found in submitted.jobs)"
+      fi
+      continue
+    fi
+
+    read -r State StartTime EndTime ElapsedTime TimeLimit SubmitTime TheRest < <( \
+      env SLURM_TIME_FORMAT="%m-%d-%H:%M:%S" \
+      sacct -j $jobid --allocations --parsable2 \
+      --format=State,Start,End,Elapsed,Timelimit,Submit \
+      | grep -v '.*---' | tr '|' ' ' | tail -1)
+    SubmitTime=$(echo $SubmitTime | tr 'T' '-')
+
+    if check_orca "$outfile"; then
+      echo "$inp ok (job $jobid limit $TimeLimit elapsed $ElapsedTime)"
+    elif [ "$State" = "PENDING" ]; then
+      echo "$inp pending (job $jobid submitted $SubmitTime limit $TimeLimit)"
+    elif [ "$State" = "TIMEOUT" ]; then
+      echo "$inp failed (job $jobid time limit $TimeLimit)"
+    elif [ "$State" = "RUNNING" ]; then
+      echo "$inp running (jobid $jobid time limit $TimeLimit elapsed $ElapsedTime)"
+    elif [ "$State" = "COMPLETED" ]; then
+      echo "$inp failed (jobid $jobid)"
+    elif [ "$State" = "CANCELLED" ]; then
+      echo "$inp failed (jobid $jobid canceled)"
+    else
+      echo "$inp unknown (jobid $jobid, state $State)"
+    fi
+  done

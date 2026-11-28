@@ -23,10 +23,11 @@ job_summary() {
 }
 
 ok=0
+notstarted=0
+pending=0
 running=0
 failed=0
-unstarted=0
-other=0
+unknown=0
 total=0
 
 INPUTS=("$@")
@@ -34,28 +35,31 @@ if (( ${#INPUTS[@]} == 0 )); then
   INPUTS=(*.inp)
 fi
 
-if ls $INPUTS >/dev/null 2>&1 ; then
-  for inp in "${INPUTS[@]}"; do
-    ((total++))
-    status=$(jobstatus $inp | awk '{print $2}')
-    echo "$inp: $status"
-    if [ "$status" = "ok" ]; then
-      ((ok++))
-    elif [ "$status" = "unstarted" ]; then
-      ((unstarted++))
-    elif [ "$status" = "running" ]; then
-      ((running++))
-    elif [ "$status" = "failed" ]; then
-      ((failed++))
-    else
-      ((other++))
-    fi
-  done
-fi
+
+for inp in "${INPUTS[@]}"; do
+  ((total++))
+  status=$(jstatus $inp | awk '{print $2}')
+  echo "$inp $status"
+  if [ "$status" = "ok" ]; then
+    ((ok++))
+  elif [ "$status" = "notstarted" ]; then
+    ((notstarted++))
+  elif [ "$status" = "pending" ]; then
+    ((pending++))
+  elif [ "$status" = "running" ]; then
+    ((running++))
+  elif [ "$status" = "failed" ]; then
+    ((failed++))
+  else
+    ((unknown++))
+  fi
+done
+
 
 echo "$ok jobs completed successfully"
 echo "$running jobs running"
+echo "$notstarted jobs notstarted"
+echo "$pending jobs pending"
 echo "$failed jobs failed"
-echo "$unstarted not started or pending"
-echo "$other other / unexplained"
+echo "$unknown jobs unknown status"
 echo "$total total jobs"
