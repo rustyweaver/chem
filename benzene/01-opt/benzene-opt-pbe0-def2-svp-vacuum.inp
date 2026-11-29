@@ -1,0 +1,6 @@
+! pbe0 def2-svp opt freq
+
+%pal nprocs 32 end
+%maxcore 4000
+
+* xyzfile 0 1 ../00-prep/output/benzene-xtb.xyz

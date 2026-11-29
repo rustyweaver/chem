@@ -1,0 +1,12 @@
+! libxc(b3lyp) def2-svp opt freq
+
+%pal nprocs 32 end
+%maxcore 4000
+
+%tddft
+  tda false
+  nroots 5
+  iroot 1
+end
+
+* xyzfile 0 1 output/benzene-opt-b3lyp-def2-svp-vacuum.xyz

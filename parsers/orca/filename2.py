@@ -26,6 +26,7 @@ METHODS = [
 BASIS_SETS = [
   "def2-tzvpd",
   "631pgs",
+  "def2-svpd",
 ]
 
 SOLVENTS = [
