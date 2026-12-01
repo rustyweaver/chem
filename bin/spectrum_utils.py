@@ -193,7 +193,6 @@ def get_solvent_of(soln, solvents):
 # Find the molecule and then find the charge
 def get_charge(name):
   keywords = parse_keywords(name)
-  print('name', name, 'keywords', keywords)
   molecule = keywords['molecule']
   assert molecule in CHARGES, "Cannot find charge for %s" % molecule
   return CHARGES[molecule]
