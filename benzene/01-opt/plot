@@ -1,0 +1,3 @@
+#!/bin/bash
+
+./plot.py output/benzene-esd-pbe0-def2-svp-vacuum.spectrum benzene-esd-pb30.png
