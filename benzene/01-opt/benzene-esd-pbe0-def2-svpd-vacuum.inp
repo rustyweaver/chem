@@ -1,0 +1,25 @@
+! pbe0 def2-svpd tightscf ESD(ABS)
+
+%pal nprocs 64 end
+%maxcore 8196
+
+%tddft
+  tda false
+  nroots 5
+  iroot 1
+end
+
+%esd
+  gshessian   "output/benzene-opt-pbe0-def2-svpd-vacuum.hess"
+  eshessian   "output/benzene-tddft-pbe0-def2-svpd-vacuum.hess"
+
+  # This is from the orca example and is necessary because the
+  # first transition is forbidden.
+  doht       true
+
+  # lineshape parameters
+  lines      gauss
+  linew      250
+end
+
+* xyzfile 0 1 output/benzene-opt-pbe0-def2-svpd-vacuum.xyz

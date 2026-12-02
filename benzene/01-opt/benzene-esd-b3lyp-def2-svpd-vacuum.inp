@@ -1,0 +1,25 @@
+! libxc(b3lyp) def2-svpd tightscf esd(abs)
+
+%pal nprocs 64 end
+%maxcore 8196
+
+%tddft
+  tda false
+  nroots 5
+  iroot 1
+end
+
+%esd
+  gshessian   "output/benzene-opt-b3lyp-def2-svpd-vacuum.hess"
+  eshessian   "output/benzene-tddft-b3lyp-def2-svpd-vacuum.hess"
+
+  # This is from the orca example and is necessary because the
+  # first transition is forbidden.
+  doht       true
+
+  # lineshape parameters
+  lines      gauss
+  linew      250
+end
+
+* xyzfile 0 1 output/benzene-opt-b3lyp-def2-svpd-vacuum.xyz
