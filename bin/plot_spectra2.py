@@ -9,6 +9,7 @@ import os
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+from scipy.ndimage import gaussian_filter1d
 from scipy.signal import find_peaks
 from spectrum_utils import parse_keywords
 from spectrum_utils import keyword_match
@@ -29,6 +30,8 @@ parser.add_argument("--infile", nargs="+", required=True, help="Input CSV files"
 parser.add_argument("--images", nargs="+", default=[], help="Molecular PNG images")
 parser.add_argument("--min_wavelen", type=int, default=285)
 parser.add_argument("--max_wavelen", type=int, default=600)
+parser.add_argument("--fwhm_cm", type=float, default=0.0,
+                    help="Additional Gaussian FWHM in cm^-1 for calculated spectra")
 parser.add_argument("--x_axis_units", choices=["wavelength", "ev"], default="wavelength")
 parser.add_argument("--molecule", default="")
 parser.add_argument("--method", default="")
@@ -82,6 +85,17 @@ for infile in args.infile:
             continue
 
         intensity = np.array([float(row[column]) if row[column] else np.nan for row in rows])
+
+        if source == "calculated" and args.fwhm_cm > 0:
+            steps = np.abs(np.diff(1e7 / wl))
+            step = np.median(steps)
+            if not np.allclose(steps, step, rtol=0.01):
+                parser.error(f"{infile}: broadening requires a uniform cm^-1 grid")
+            if not np.all(np.isfinite(intensity)):
+                parser.error(f"{infile}: broadening requires finite intensities")
+            sigma_points = args.fwhm_cm / (2.35482 * step)
+            intensity = gaussian_filter1d(intensity, sigma_points)
+
         for lf in legend_fields:
           print("field", lf, "values[field]", values[lf])
         label = " / ".join(get_display_name(values[field]) for field in legend_fields if values[field])
