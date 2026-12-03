@@ -47,9 +47,9 @@ fi
     elif [ "$State" = "PENDING" ]; then
       echo "$inp pending (job $jobid submitted $SubmitTime limit $TimeLimit)"
     elif [ "$State" = "TIMEOUT" ]; then
-      echo "$inp failed (job $jobid timed out time limit $TimeLimit)"
+      echo "$inp failed (job $jobid timed out limit $TimeLimit)"
     elif [ "$State" = "RUNNING" ]; then
-      echo "$inp running (jobid $jobid time limit $TimeLimit elapsed $ElapsedTime)"
+      echo "$inp running (jobid $jobid limit $TimeLimit elapsed $ElapsedTime)"
     elif [ "$State" = "COMPLETED" ]; then
       echo "$inp failed (jobid $jobid)"
     elif [ "$State" = "CANCELLED" ]; then
