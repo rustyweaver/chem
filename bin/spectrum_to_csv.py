@@ -29,10 +29,7 @@ with open(args.infile) as fin, open(args.outfile, "w", newline="") as fout:
 
   for line in lines:
     columns = line.split()
-
-    energy = float(columns[energy_idx])
-    wavelength = 1e7 / energy
+    wavelength = float(columns[energy_idx])
     intensity = float(columns[spectrum_idx])
-
-#    writer.writerow([f"{wavelength:.6f}", energy, intensity])
     writer.writerow([f"{wavelength:.6f}", intensity])
+
