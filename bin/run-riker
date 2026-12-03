@@ -48,6 +48,10 @@ if [ ${#inputs[@]} -eq 0 ]; then
 fi
 
 for inp in "${inputs[@]}"; do
+  if ! test -f $inp; then
+    echo "No such file: $inp"
+    /bin/false
+  fi
   status=$($HOME/chem/bin/jstatus $inp | $HOME/bin/col 2)
   echo "$inp $status"
   if [ "$force" == true ] || [ "$status" == notstarted ] || [ "$status" == failed ] || [ "$status" == canceled ]; then
