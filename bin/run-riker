@@ -4,6 +4,7 @@ set -e
 
 SUBMIT=submit-orca-riker
 
+force=false
 dryrun=false
 time_limit="01:59:00"
 inputs=()
@@ -13,6 +14,10 @@ while [ $# -gt 0 ]; do
   case "$1" in
     -n)
       dryrun=true
+      shift
+      ;;
+    -f)
+      force=true
       shift
       ;;
     -T)
@@ -44,11 +49,8 @@ fi
 
 for inp in "${inputs[@]}"; do
   status=$($HOME/chem/bin/jstatus $inp | $HOME/bin/col 2)
-  echo "$inp: $status"
-  if [ "$status" == ok ] || [ "$status" == running ] || [ "$status" == pending ]; then
-    # queued, running or completed successfully
-    continue
-  elif [ "$status" == notstarted ] || [ "$status" == failed ] || [ "$status" == canceled ]; then
+  echo "$inp $status"
+  if [ "$force" == true ] || [ "$status" == notstarted ] || [ "$status" == failed ] || [ "$status" == canceled ]; then
     # failed or not started
     jobid=${inp%.inp}
     cmd="$SUBMIT -T $time_limit -j $jobid $inp"
@@ -58,6 +60,10 @@ for inp in "${inputs[@]}"; do
       echo $cmd
       $cmd
     fi
+  elif [ "$status" == ok ] || [ "$status" == running ] || [ "$status" == pending ]; then
+    # queued, running or completed successfully.
+    # do nothing.
+    true
   else
     echo "i don't know what to do with status $status"
   fi
