@@ -1,5 +1,8 @@
 #!/bin/bash
 
+echo "don't call this program"
+exit 1
+
 MOLECULES="nbi-327 nbi-526 htota atota tota daota tata aadota adota"
 METHODS="b3lyp"
 SOLVENTS="vacuum ch3cn water dcm"
