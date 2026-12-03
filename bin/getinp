@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Gets the .inp file contents that orca writes into its logfile
+
+awk '
+    /^[[:space:]]*INPUT FILE[[:space:]]*$/ {
+        capture = 1
+        next
+    }
+
+    capture && /\*\*\*\*END OF INPUT\*\*\*\*/ {
+        exit
+    }
+
+    capture && /^\|[[:space:]]*[0-9]+>/ {
+        sub(/^\|[[:space:]]*[0-9]+> ?/, "")
+        print
+    }
+' "$1"
