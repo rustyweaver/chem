@@ -7,9 +7,14 @@ import csv
 import numpy as np
 import os
 import matplotlib.pyplot as plt
+<<<<<<< HEAD
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 from scipy.ndimage import gaussian_filter1d
+=======
+from matplotlib.ticker import MultipleLocator
+from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+>>>>>>> bdaf78c (plot)
 from scipy.signal import find_peaks
 from spectrum_utils import parse_keywords
 from spectrum_utils import keyword_match
@@ -17,12 +22,21 @@ from spectrum_utils import get_display_name
 from spectrum_utils import reformat
 import sys
 
+<<<<<<< HEAD
 HC = 1239.84
 
 def convert_nm_ev(x):
     x = np.asarray(x, dtype=float)
     out = np.full_like(x, np.inf)
     return np.divide(HC, x, out=out, where=(x > 0))
+=======
+def parse_bool(value):
+    if value.lower() == "true":
+        return True
+    if value.lower() == "false":
+        return False
+    raise argparse.ArgumentTypeError("Expected true or false")
+>>>>>>> bdaf78c (plot)
 
 parser = argparse.ArgumentParser(description="Plot absorption spectra.")
 parser.add_argument("--outfile", required=True, help="Output PNG file")
@@ -30,7 +44,10 @@ parser.add_argument("--infile", nargs="+", required=True, help="Input CSV files"
 parser.add_argument("--images", nargs="+", default=[], help="Molecular PNG images")
 parser.add_argument("--min_wavelen", type=int, default=285)
 parser.add_argument("--max_wavelen", type=int, default=600)
+<<<<<<< HEAD
 parser.add_argument("--x_axis_units", choices=["wavelength", "ev"], default="wavelength")
+=======
+>>>>>>> bdaf78c (plot)
 parser.add_argument("--molecule", default="")
 parser.add_argument("--method", default="")
 parser.add_argument("--basis", default="")
@@ -40,16 +57,32 @@ parser.add_argument("--source", default="")
 parser.add_argument("--spectrum_type", default="")
 parser.add_argument("--title", default="")
 parser.add_argument("--legend", default="solvent")
+<<<<<<< HEAD
+=======
+parser.add_argument("--show_wavelength_table", type=parse_bool, default=True)
+>>>>>>> bdaf78c (plot)
 
 args = parser.parse_args()
 
 fields = ["molecule", "method", "basis", "solvent", "sample", "source", "spectrum_type"]
+<<<<<<< HEAD
 filters = []
 
 for field in fields:
     for filter in getattr(args, field).split(','):
         if filter:
             filters.append((field, filter))
+=======
+
+filters = []
+filters = {}
+
+for field in fields:
+  values = getattr(args, field).split(',')
+  values = [v.strip() for v in values if v.strip()]
+  if values:
+    filters[field] = values
+>>>>>>> bdaf78c (plot)
 
 legend_fields = args.legend.split(",")
 
@@ -77,8 +110,15 @@ for infile in args.infile:
 
     for column in reader.fieldnames[1:]:
         values = parse_keywords(column)
+<<<<<<< HEAD
         values['source'] = source
         values['spectrum_type'] = spectrum_type
+=======
+        print('values', values)
+        values['source'] = source
+        values['spectrum_type'] = spectrum_type
+
+>>>>>>> bdaf78c (plot)
         if not keyword_match(values, filters):
             continue
 
@@ -86,6 +126,10 @@ for infile in args.infile:
 
         for lf in legend_fields:
           print("field", lf, "values[field]", values[lf])
+<<<<<<< HEAD
+=======
+
+>>>>>>> bdaf78c (plot)
         label = " / ".join(get_display_name(values[field]) for field in legend_fields if values[field])
         label = label.replace("Calculated / ", "")
 
@@ -112,6 +156,7 @@ if not source_max or any(value <= 0 for value in source_max.values()):
 
 
 fig = plt.figure(figsize=(10, 3))
+<<<<<<< HEAD
 gs = fig.add_gridspec(1, 2, width_ratios=[1, 1])
 
 # fig = plt.figure(figsize=(9, 4))
@@ -120,12 +165,28 @@ ax = fig.add_subplot(gs[0, 0])
 
 ax_table = fig.add_subplot(gs[0, 1])
 ax_table.axis("off")
+=======
+
+if args.show_wavelength_table or args.images:
+    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1])
+
+    # fig = plt.figure(figsize=(9, 4))
+    # gs = fig.add_gridspec(1, 2, width_ratios=[2, 1])
+
+    ax = fig.add_subplot(gs[0, 0])
+    ax_table = fig.add_subplot(gs[0, 1])
+    ax_table.axis("off")
+else:
+    ax = fig.add_subplot(111)
+    ax_table = None
+>>>>>>> bdaf78c (plot)
 
 rows = []
 
 for wl, intensity, label, source, spectrum_type in spectra:
     if label == "":
         label = "Other"
+<<<<<<< HEAD
     normalized = intensity / source_max[(source, spectrum_type)]
     x_plot = wl if args.x_axis_units == "wavelength" else convert_nm_ev(wl)
     ax.plot(x_plot, normalized, label=get_display_name(label))
@@ -135,17 +196,42 @@ for wl, intensity, label, source, spectrum_type in spectra:
 
     mask = np.isfinite(normalized) & (wl >= args.min_wavelen) & (wl <= args.max_wavelen)
 
+=======
+
+    normalized = intensity / source_max[(source, spectrum_type)]
+
+    ax.plot(wl, normalized, label=label)
+
+#    if spectrum_type != 'absorption':
+#        continue
+
+    mask = np.isfinite(normalized) & (wl >= args.min_wavelen) & (wl <= args.max_wavelen)
+>>>>>>> bdaf78c (plot)
     x = wl[mask]
     y = normalized[mask]
 
     peaks, _ = find_peaks(y, prominence=0.05)
+<<<<<<< HEAD
     peak_wavelengths = x[peaks]
     peak_wavelengths = np.sort(peak_wavelengths)[::-1]
+=======
+    peaks = peaks[np.argsort(x[peaks])[::-1]]
+    peak_wavelengths = x[peaks]
+    peak_intensities = intensity[mask][peaks]
+
+    if len(peak_wavelengths) > 0:
+        print(label, 'peak 1',
+              f'{peak_wavelengths[0]:.2f} nm',
+              f'{peak_intensities[0]:.6f} AU')
+>>>>>>> bdaf78c (plot)
 
     if len(peak_wavelengths) >= 2:
         w1 = peak_wavelengths[0]
         w2 = peak_wavelengths[1]
+<<<<<<< HEAD
 
+=======
+>>>>>>> bdaf78c (plot)
         e1 = 1239.84 / w1
         e2 = 1239.84 / w2
 
@@ -159,7 +245,11 @@ for wl, intensity, label, source, spectrum_type in spectra:
             f"{e2-e1:.3f}"
         ])
 
+<<<<<<< HEAD
 if len(rows) > 0:
+=======
+if args.show_wavelength_table and len(rows) > 0:
+>>>>>>> bdaf78c (plot)
     table = ax_table.table(
         cellText=rows,
         colLabels=["Spectrum", "Peak 1 (nm)", "Peak 1 (eV)", "Peak 2 (nm)", "Peak 2 (eF)", "ΔV (nm)", "ΔE (eV)"],
@@ -175,6 +265,7 @@ if len(rows) > 0:
 if args.title:
     ax.set_title(reformat(args.title), fontsize=7)
 
+<<<<<<< HEAD
 ax.set_ylim(0.0, 1.05)
 ax.set_ylabel("Normalized Absorbance / Intensity (au)", fontsize=6)
 ax.legend(frameon=False, fontsize=6)
@@ -205,13 +296,25 @@ else:
     ax_sec.xaxis.set_minor_locator(MultipleLocator(10))
 
 ax_sec.tick_params(axis="x", which="both", labelsize=6)
+=======
+ax.set_xlim(args.min_wavelen, args.max_wavelen)
+ax.set_ylim(0.0, 1.05)
+ax.set_xlabel("Wavelength (nm)", fontsize=6)
+ax.set_ylabel("Normalized Absorbance / Intensity (au)", fontsize=6)
+ax.legend(frameon=False, fontsize=6)
+ax.xaxis.set_minor_locator(MultipleLocator(10))
+>>>>>>> bdaf78c (plot)
 
 fig.tight_layout()
 fig.canvas.draw()
 
 renderer = fig.canvas.get_renderer()
 
+<<<<<<< HEAD
 if rows:
+=======
+if args.show_wavelength_table and rows:
+>>>>>>> bdaf78c (plot)
     bbox = table.get_window_extent(renderer)
     bbox = bbox.transformed(ax_table.transAxes.inverted())
     x = bbox.x0
