@@ -13,6 +13,8 @@ MOLECULES = [
   "tata",
   "aadota",
   "adota",
+  "atp",
+  "s",
 ]
 
 CHARGES = {
@@ -53,12 +55,45 @@ SOLVENTS = [
 ]
 
 SAMPLES = [
-  "s1",
-  "s2",
-  "s3",
-  "s4",
-  "s5",
-  "s6",
+  "s-10",
+  "s-11",
+  "s-12",
+  "s-13",
+  "s-14",
+  "s-15",
+  "s-16",
+  "s-17",
+  "s-18",
+  "s-19",
+  "s-20",
+  "s-1",
+  "s-2",
+  "s-3",
+  "s-4",
+  "s-5",
+  "s-6",
+  "s-7",
+  "s-8",
+  "s-9",
+  "atp-10",
+  "atp-11",
+  "atp-12",
+  "atp-13",
+  "atp-14",
+  "atp-15",
+  "atp-16",
+  "atp-17",
+  "atp-18",
+  "atp-19",
+  "atp-1",
+  "atp-2",
+  "atp-3",
+  "atp-4",
+  "atp-5",
+  "atp-6",
+  "atp-7",
+  "atp-8",
+  "atp-9",
 ]
 
 SOURCES = [
@@ -96,14 +131,47 @@ DISPLAY_NAMES = {
   "pbe0" : "PBE0",
   "def2-tzvpd" : "def2-TZVPD",
   "631pgs" : "6-31+G*",
-  "s1" : "Sample 1",
-  "s2" : "Sample 2",
-  "s3" : "Sample 3",
-  "s4" : "Sample 4",
-  "s5" : "Sample 5",
-  "s6" : "Sample 6",
+  "s-1" : "Sample 1",
+  "s-2" : "Sample 2",
+  "s-3" : "Sample 3",
+  "s-4" : "Sample 4",
+  "s-5" : "Sample 5",
+  "s-6" : "Sample 6",
+  "s-7" : "Sample 7",
+  "s-8" : "Sample 8",
+  "s-9" : "Sample 9",
+  "s-10" : "Sample 10",
+  "s-11" : "Sample 11",
+  "s-12" : "Sample 12",
+  "s-13" : "Sample 13",
+  "s-14" : "Sample 14",
+  "s-15" : "Sample 15",
+  "s-16" : "Sample 16",
+  "s-17" : "Sample 17",
+  "s-18" : "Sample 18",
+  "s-19" : "Sample 19",
+  "s-20" : "Sample 20",
   "calculated" : "Calculated",
   "experimental" : "Experimental",
+  "atp-1" : "ATP-1",
+  "atp-2" : "ATP-2",
+  "atp-3" : "ATP-3",
+  "atp-4" : "ATP-4",
+  "atp-5" : "ATP-5",
+  "atp-6" : "ATP-6",
+  "atp-7" : "ATP-7",
+  "atp-8" : "ATP-8",
+  "atp-9" : "ATP-9",
+  "atp-10" : "ATP-10",
+  "atp-11" : "ATP-11",
+  "atp-12" : "ATP-12",
+  "atp-13" : "ATP-13",
+  "atp-14" : "ATP-14",
+  "atp-15" : "ATP-15",
+  "atp-16" : "ATP-16",
+  "atp-17" : "ATP-17",
+  "atp-18" : "ATP-18",
+  "atp-19" : "ATP-19",
 }
 
 def check_keywords(keywords):
@@ -158,15 +226,18 @@ def parse_keywords(name):
 
 
 def keyword_match(values, filters):
-  for key, filter in filters:
-    if not values.get(key):
-      continue
-    if filter.startswith('!'):
-      if values[key] == filter[1:]:
-        return False
-    else:
-      if not values[key] == filter:
-        return False
+  for key, allowed in filters.items():
+    value = values.get(key, "")
+
+    included = [v for v in allowed if not v.startswith('!')]
+    excluded = [v[1:] for v in allowed if v.startswith('!')]
+
+    if value in excluded:
+      return False
+
+    if included and value not in included:
+      return False
+
   return True
 
 

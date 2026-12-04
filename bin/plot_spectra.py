@@ -37,10 +37,14 @@ args = parser.parse_args()
 fields = ["molecule", "method", "basis", "solvent", "sample", "source", "spectrum_type"]
 filters = []
 
+filters = {}
+
 for field in fields:
-    for filter in getattr(args, field).split(','):
-        if filter:
-            filters.append((field, filter))
+  values = getattr(args, field).split(',')
+  values = [v.strip() for v in values if v.strip()]
+
+  if values:
+    filters[field] = values
 
 legend_fields = args.legend.split(",")
 
@@ -68,6 +72,7 @@ for infile in args.infile:
 
     for column in reader.fieldnames[1:]:
         values = parse_keywords(column)
+        print('values', values)
         values['source'] = source
         values['spectrum_type'] = spectrum_type
         if not keyword_match(values, filters):
@@ -117,10 +122,10 @@ for wl, intensity, label, source, spectrum_type in spectra:
     if label == "":
         label = "Other"
     normalized = intensity / source_max[(source, spectrum_type)]
-    ax.plot(wl, normalized, label=get_display_name(label))
+    ax.plot(wl, normalized, label=label)
 
-    if spectrum_type != 'absorption':
-        continue
+#    if spectrum_type != 'absorption':
+#        continue
 
     mask = np.isfinite(normalized) & (wl >= args.min_wavelen) & (wl <= args.max_wavelen)
 
@@ -130,6 +135,9 @@ for wl, intensity, label, source, spectrum_type in spectra:
     peaks, _ = find_peaks(y, prominence=0.05)
     peak_wavelengths = x[peaks]
     peak_wavelengths = np.sort(peak_wavelengths)[::-1]
+
+    if len(peak_wavelengths) > 0:
+      print(label, 'peak 1', peak_wavelengths[0])
 
     if len(peak_wavelengths) >= 2:
         w1 = peak_wavelengths[0]
