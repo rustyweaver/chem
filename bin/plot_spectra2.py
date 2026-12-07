@@ -44,7 +44,7 @@ parser.add_argument("--legend", default="solvent")
 args = parser.parse_args()
 
 fields = ["molecule", "method", "basis", "solvent", "sample", "source", "spectrum_type"]
-filters = []
+filters = {}
 
 for field in fields:
     for filter in getattr(args, field).split(','):
@@ -79,6 +79,8 @@ for infile in args.infile:
         values = parse_keywords(column)
         values['source'] = source
         values['spectrum_type'] = spectrum_type
+        print('Calling keyword match with', values, filters)
+
         if not keyword_match(values, filters):
             continue
 
