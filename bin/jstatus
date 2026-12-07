@@ -2,6 +2,16 @@
 
 COL=$HOME/bin/col
 
+host=$(hostname)
+if echo "$host" | grep "fend.*cluster" > /dev/null; then
+  JOBS_FILE="submitted.jobs.steeno"
+elif echo "$host" | grep riker > /dev/null; then
+  JOBS_FILE="submitted.jobs"
+else
+  echo "Don't know how to handle host $host"
+  exit 1
+fi
+
 check_orca() {
   test -f "$outfile" && grep "ORCA TERMINATED NORMALLY" $outfile > /dev/null
 }
@@ -16,10 +26,12 @@ if (( ${#INPUTS[@]} == 0 )); then
   INPUTS=(*.inp)
 fi
 
+
+
 for inp in "${INPUTS[@]}"; do
   if ! test -f "$inp" ; then
     echo "No such file: $inp"
-    exit 1
+    continue
   fi
   prefix="${inp%.*}"
   outfile="output/$prefix.out"
