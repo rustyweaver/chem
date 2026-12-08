@@ -8,7 +8,11 @@ import numpy as np
 import os
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
-from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+#from matplotlib.offsetbox import OffsetImage
+#from matplotlib.offsetbox import AnnotationBbox
+#from matplotlib.transforms import Bbox
+#from matplotlib.transforms import TransformedBbox
+import textwrap
 from scipy.signal import find_peaks
 from spectrum_utils import parse_keywords
 from spectrum_utils import keyword_match
@@ -41,7 +45,6 @@ parser = argparse.ArgumentParser(
   ),
   formatter_class=argparse.ArgumentDefaultsHelpFormatter
 )
-
 parser.add_argument("--outfile", required=True, help="Output PNG file")
 parser.add_argument("--infile", nargs="+", required=True, help="Input CSV file(s)s")
 parser.add_argument("--images", nargs="+", default=[], help="Molecular PNG image(s)")
@@ -148,7 +151,28 @@ parser.add_argument(
     "If omitted, the table is enabled."
   )
 )
+parser.add_argument(
+  "--caption", default="", help=(
+    "If specified, display a caption below the plot."
+  )
+)
+def parse_figsize(value):
+    try:
+        w, h = map(float, value.split(','))
+        if not (w > 0 and h > 0):
+            raise ValueError
+        return w, h
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "Expected two positive numbers separated by a comma"
+        )
 
+parser.add_argument(
+    '--figsize',
+    type=parse_figsize,
+    default=(6, 4),
+    help='Figure width and height in inches, separated by a comma.'
+)
 args = parser.parse_args()
 
 fields = ["molecule", "method", "basis", "solvent", "sample", "source", "spectrum_type"]
@@ -217,7 +241,7 @@ if not source_max or any(value <= 0 for value in source_max.values()):
     sys.exit("No positive intensities for one or more sources")
 
 
-fig = plt.figure(figsize=(10, 3))
+fig = plt.figure(figsize=args.figsize)
 
 if args.show_wavelength_table or args.images:
     gs = fig.add_gridspec(1, 2, width_ratios=[1, 1])
@@ -297,6 +321,20 @@ ax.set_xlabel("Wavelength (nm)", fontsize=6)
 ax.set_ylabel("Normalized Absorbance / Intensity (au)", fontsize=6)
 ax.legend(frameon=False, fontsize=6)
 ax.xaxis.set_minor_locator(MultipleLocator(10))
+ax.tick_params(axis='both', labelsize=6)
+
+if args.caption:
+  ax.annotate(
+    textwrap.fill(reformat(args.caption), width=110),
+    xy=(0.5, 0),
+    xycoords=ax.xaxis.label,
+    xytext=(0, -5),
+    textcoords='offset points',
+    fontsize=5,
+    ha='center',
+    va='top',
+    annotation_clip=False
+  )
 
 fig.tight_layout()
 fig.canvas.draw()
@@ -304,30 +342,29 @@ fig.canvas.draw()
 renderer = fig.canvas.get_renderer()
 
 if args.show_wavelength_table and rows:
-    bbox = table.get_window_extent(renderer)
-    bbox = bbox.transformed(ax_table.transAxes.inverted())
-    x = bbox.x0
-    y = bbox.y0 - 0.03
+  bbox = table.get_window_extent(renderer)
+  bbox = bbox.transformed(ax_table.transAxes.inverted())
+  x = bbox.x0
+  y = bbox.y0 - 0.03
 else:
-    x = 0.0
-    y = 1.0
+  x = 0.0
+  y = 1.0
 
 for filename in args.images:
-    image = plt.imread(filename)
-    zoom = 0.16
-    artist = OffsetImage(image, zoom=zoom)
+  image = plt.imread(filename)
+  zoom = 0.16
+  artist = OffsetImage(image, zoom=zoom)
 
-    ax_table.add_artist(AnnotationBbox(
-        artist,
-        (x, y),
-        xycoords="axes fraction",
-        box_alignment=(0, 1),
-        frameon=False,
-        annotation_clip=False,
-        pad=0
-    ))
-
-    x += artist.get_window_extent(renderer).width / ax_table.bbox.width
+  ax_table.add_artist(AnnotationBbox(
+    artist,
+    (x, y),
+    xycoords="axes fraction",
+    box_alignment=(0, 1),
+    frameon=False,
+    annotation_clip=False,
+    pad=0
+  ))
+  x += artist.get_window_extent(renderer).width / ax_table.bbox.width
 
 print('Writing', args.outfile)
 
