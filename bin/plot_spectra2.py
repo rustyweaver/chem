@@ -264,10 +264,7 @@ for wl, intensity, label, source, spectrum_type in spectra:
 
     normalized = intensity / source_max[(source, spectrum_type)]
 
-    ax.plot(wl, normalized, label=label)
-
-#    if spectrum_type != 'absorption':
-#        continue
+    ax.plot(wl, normalized, label=label, linewidth=0.7)
 
     mask = np.isfinite(normalized) & (wl >= args.min_wavelen) & (wl <= args.max_wavelen)
     x = wl[mask]
