@@ -65,6 +65,11 @@ MOLECULE_INFO = {
     'ORIGIN_ATOM' : 13,
     'Y_AXIS_ATOM' : 2,
   },
+  'daota-pr' : {
+    'SKELETON_ATOMS' : [14, 15, 20, 21, 12, 13, 16, 17, 18, 19, 3, 4, 5, 27, 26, 25, 6, 7, 11, 24, 23, 22],
+    'ORIGIN_ATOM' : 21,
+    'Y_AXIS_ATOM' : 14,
+  },
   'tata' : {
     'SKELETON_ATOMS' : [7, 8, 9, 10, 11, 6, 20, 19, 14, 13, 18, 17, 16, 15, 21, 0, 12, 1, 2, 3, 4, 5],
     'ORIGIN_ATOM' : 13,
