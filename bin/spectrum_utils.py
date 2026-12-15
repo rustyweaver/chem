@@ -27,6 +27,7 @@ CHARGES = {
   "aadota" : 1,
   "adota" : 1,
   "htota" : 1,
+  "atp" : -4,
 }
 
 METHODS = [
