@@ -14,6 +14,7 @@ MOLECULES = [
   "aadota",
   "adota",
   "atp",
+  "gtp",
   "s",
 ]
 
@@ -28,6 +29,7 @@ CHARGES = {
   "adota" : 1,
   "htota" : 1,
   "atp" : -4,
+  "gtp" : -4,
 }
 
 METHODS = [
@@ -324,5 +326,5 @@ def get_solvent_of(soln, solvents):
 def get_charge(name):
   keywords = parse_keywords(name)
   molecule = keywords['molecule']
-  assert molecule in CHARGES, "Cannot find charge for %s" % molecule
+  assert molecule in CHARGES, "Cannot find charge for %s" % name
   return CHARGES[molecule]
