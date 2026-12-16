@@ -26,8 +26,6 @@ if (( ${#INPUTS[@]} == 0 )); then
   INPUTS=(*.inp)
 fi
 
-
-
 for inp in "${INPUTS[@]}"; do
   if ! test -f "$inp" ; then
     echo "No such file: $inp"
@@ -37,12 +35,12 @@ for inp in "${INPUTS[@]}"; do
   outfile="output/$prefix.out"
   logfile="output/$prefix.log"
   # get the job id
-  jobid=$(grep "$prefix " submitted.jobs | tail -1 | $COL 2)
+  jobid=$(grep "$prefix " $JOBS_FILE | tail -1 | $COL 2)
   if [ x"$jobid" = x ]; then
     if check_orca "$outfile"; then
       echo "$inp ok"
     else
-      echo "$inp notstarted (job id not found in submitted.jobs)"
+      echo "$inp notstarted (job id not found in $JOBS_FILE)"
     fi
     continue
   fi
