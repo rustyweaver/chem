@@ -50,6 +50,9 @@ parser.add_argument("--infile", nargs="+", required=True, help="Input CSV file(s
 parser.add_argument("--images", nargs="+", default=[], help="Molecular PNG image(s)")
 parser.add_argument("--min_wavelen", type=int, default=285)
 parser.add_argument("--max_wavelen", type=int, default=600)
+parser.add_argument('--normalize',
+                    type=parse_bool, default=True,
+                    help='Normalize spectra by source and spectrum type')
 parser.add_argument(
   "--molecule", default="", help=(
     "If specified, selects spectra belonging to the specified molecules. "
@@ -258,19 +261,22 @@ else:
 
 rows = []
 
+ymax = 0.0
 for wl, intensity, label, source, spectrum_type in spectra:
     if label == "":
         label = "Other"
 
-    normalized = intensity / source_max[(source, spectrum_type)]
+    normalized = (intensity / source_max[(source, spectrum_type)]
+                  if args.normalize else intensity)
 
     ax.plot(wl, normalized, label=label, linewidth=0.7)
 
     mask = np.isfinite(normalized) & (wl >= args.min_wavelen) & (wl <= args.max_wavelen)
     x = wl[mask]
     y = normalized[mask]
+    ymax = max(ymax, np.max(y))
 
-    peaks, _ = find_peaks(y, prominence=0.05)
+    peaks, _ = find_peaks(y, prominence=0.05 * np.max(y))
     peaks = peaks[np.argsort(x[peaks])[::-1]]
     peak_wavelengths = x[peaks]
     peak_intensities = intensity[mask][peaks]
@@ -313,8 +319,16 @@ if args.title:
     ax.set_title(reformat(args.title), fontsize=7)
 
 ax.set_xlim(args.min_wavelen, args.max_wavelen)
-ax.set_ylim(0.0, 1.05)
+if args.normalize:
+  ax.set_ylim(0.0, 1.05)
+else:
+  ax.set_ylim(0.0, 1.05 * ymax)
+
 ax.set_xlabel("Wavelength (nm)", fontsize=6)
+if args.normalize:
+  ylabel = "Normalized Absorbance / Intensity (au)"
+else:
+  ylabel = "Absorbance / Intensity (au)"
 ax.set_ylabel("Normalized Absorbance / Intensity (au)", fontsize=6)
 ax.legend(frameon=False, fontsize=6)
 ax.xaxis.set_minor_locator(MultipleLocator(10))
