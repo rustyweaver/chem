@@ -14,6 +14,12 @@ def tail_mean(df, od_col, min_wavelen, max_wavelen):
   ][od_col].mean()
 
 
+# For debugging
+def get_corrected_spectrum_without_tail_correction(
+    df, soln_col, solv_col,
+    min_tail_correction, max_tail_correction):
+  return df[soln_col] - df[solv_col]
+
 def get_corrected_spectrum(
     df, soln_col, solv_col,
     min_tail_correction, max_tail_correction):
